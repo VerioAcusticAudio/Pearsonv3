@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verio - Aplicaciones Didácticas ·Coef. de Pearson</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+:root {
+    --cream-light: #FDF8F3; --cream: #F5EDE4; --cream-dark: #E8DDD0;
+    --sage-light: #C5D4C0; --sage: #9BB08F; --sage-dark: #7A9A6D;
+    --terracotta-light: #D4847C; --terracotta: #B85C50; --terracotta-dark: #8B3A30;
+    --wood-light: #D4B896; --wood: #A67B5B; --wood-dark: #6B4423;
+    --text-primary: #2C2420; --text-secondary: #5C544D; --text-muted: #8A817A;
+    --border: #D4C8BC;
+    --shadow-sm: 0 1px 3px rgba(44, 36, 32, 0.08); 
+    --shadow-md: 0 4px 12px rgba(44, 36, 32, 0.12);
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { 
+    font-family: 'DM Sans', -apple-system, sans-serif; 
+    background: var(--cream-light); 
+    color: var(--text-primary); 
+    height: 100vh; 
+    overflow: hidden; 
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--cream-light); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+#app-container { 
+    display: flex; 
+    flex-direction: row; 
+    width: 100vw; 
+    height: 100vh; 
+}
+
+#sidebar { 
+    width: 340px; 
+    flex-shrink: 0; 
+    background: var(--cream-light); 
+    border-right: 1px solid var(--border); 
+    display: flex; 
+    flex-direction: column; 
+    box-shadow: 2px 0 8px rgba(44,36,32,0.06); 
+    z-index: 10;
+}
+
+#main-content { 
+    flex: 1; 
+    display: flex; 
+    flex-direction: column; 
+    padding: 14px; 
+    gap: 14px; 
+    overflow-y: auto; 
+    min-width: 0;
+    background: linear-gradient(135deg, var(--cream-light) 0%, var(--cream) 100%);
+}
+
+.sidebar-header { 
+    background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-dark) 100%); 
+    padding: 14px 20px; 
+    color: white; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+}
+.sidebar-header h2 { font-size: 15px; font-weight: 700; }
+.sidebar-header span { font-size: 10px; opacity: 0.85; display: block; }
+.sidebar-content { 
+    padding: 14px; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 12px; 
+    overflow-y: auto; 
+    flex: 1;
+}
+
+.panel-section { 
+    background: white; 
+    border-radius: var(--radius-md); 
+    padding: 12px; 
+    box-shadow: var(--shadow-sm); 
+    border: 1px solid var(--border); 
+}
+.panel-header { 
+    display: flex; align-items: center; gap: 8px; 
+    margin-bottom: 10px; padding-bottom: 6px; 
+    border-bottom: 1px solid var(--cream-dark); 
+    font-size: 12px; font-weight: 700; color: var(--text-primary); 
+}
+.panel-header svg { width: 14px; height: 14px; color: var(--terracotta); }
+
+.control-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.control-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+.control-value { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; background: var(--cream); padding: 2px 6px; border-radius: 4px; color: var(--terracotta-dark); }
+
+input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: var(--cream-dark); border-radius: 3px; outline: none; margin-bottom: 8px; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: var(--terracotta); border-radius: 50%; cursor: pointer; transition: transform 0.1s; }
+input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.2); }
+input[type="range"].sage-thumb::-webkit-slider-thumb { background: var(--sage-dark); }
+input[type="range"].wood-thumb::-webkit-slider-thumb { background: var(--wood-dark); }
+
+select { width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--cream-light); outline: none; margin-bottom: 4px; color: var(--text-primary); cursor: pointer;}
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 8px; border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: var(--shadow-sm); }
+.btn-audio { background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%); color: white; }
+.btn-mono { background: linear-gradient(135deg, var(--text-secondary) 0%, var(--text-primary) 100%); color: white; margin-top: 6px; }
+.btn-mono.active { background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-dark) 100%); animation: pulseMono 1s infinite alternate; }
+.btn-export { background: transparent; border: 1px solid rgba(255,255,255,0.4); color: white; width: auto; padding: 4px 8px; font-size: 10px;}
+.btn-export:hover { background: rgba(255,255,255,0.2); }
+
+.pan-btn { flex: 1; background: var(--cream); border: 1px solid var(--border); border-radius: 4px; font-size: 10px; font-weight: 700; color: var(--text-primary); cursor: pointer; padding: 4px 0; transition: 0.2s; }
+.pan-btn:hover { background: var(--border); }
+
+@keyframes pulseMono { from { box-shadow: 0 0 0px rgba(184,92,80,0.4); } to { box-shadow: 0 0 8px rgba(184,92,80,0.8); } }
+
+.toggle-switch { position: relative; display: inline-block; width: 28px; height: 14px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .3s; border-radius: 14px; }
+.toggle-slider:before { position: absolute; content: ""; height: 10px; width: 10px; left: 2px; bottom: 2px; background-color: white; transition: .3s; border-radius: 50%; }
+input:checked + .toggle-slider { background-color: var(--terracotta); }
+input:checked + .toggle-slider:before { transform: translateX(14px); }
+
+.row-top { display: flex; gap: 14px; flex: 1.2; min-height: 220px; }
+.row-mid { display: flex; gap: 14px; flex: 0.8; min-height: 140px; }
+.row-bottom { flex: 0 0 auto; }
+
+.chart-card { flex: 1; background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; min-width: 0; }
+.chart-title { text-align: center; font-size: 12px; font-weight: 700; margin-bottom: 2px; color: var(--text-primary); }
+.chart-subtitle { text-align: center; font-size: 9px; color: var(--text-muted); margin-bottom: 8px; }
+
+.canvas-inner { flex: 1; position: relative; background: var(--cream-light); border: 1px solid var(--cream-dark); border-radius: var(--radius-sm); min-height: 0; overflow: hidden; }
+canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+
+.corr-meter-container { display: flex; flex-direction: column; justify-content: center; flex: 1; padding: 0 10px; }
+.corr-labels { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+.corr-bar-bg { width: 100%; height: 14px; background: linear-gradient(90deg, rgba(184,92,80,0.2) 0%, rgba(245,237,228,0.5) 50%, rgba(122,154,109,0.2) 100%); border-radius: 7px; position: relative; border: 1px solid var(--border); }
+.corr-center-mark { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--text-muted); }
+.corr-needle { position: absolute; top: -5px; bottom: -5px; width: 4px; background: var(--text-primary); border-radius: 2px; left: 50%; transform: translateX(-50%); transition: left 0.1s ease-out; box-shadow: 0 0 4px rgba(0,0,0,0.3); z-index: 2; }
+.corr-fill { position: absolute; top: 0; bottom: 0; border-radius: 7px; transition: 0.1s ease-out; }
+
+.didactic-panel { background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); display: flex; flex-direction: column; overflow: hidden; }
+.didactic-header { background: linear-gradient(135deg, var(--wood) 0%, var(--wood-dark) 100%); padding: 10px 16px; color: white; display: flex; justify-content: space-between; align-items: center; }
+.didactic-header h3 { font-size: 13px; display: flex; align-items: center; gap: 8px; margin: 0; }
+.big-r-value { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; background: rgba(0,0,0,0.25); padding: 4px 12px; border-radius: var(--radius-sm); }
+
+.didactic-body { padding: 14px 16px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: center; }
+.math-box { background: var(--cream-light); border: 1px dashed var(--cream-dark); border-radius: var(--radius-sm); padding: 12px; }
+.math-formula { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-primary); margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--cream-dark); }
+.math-vars { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+.var-row { display: flex; justify-content: space-between; align-items: center; color: var(--text-secondary); margin-bottom: 4px; }
+.var-val { font-weight: 600; color: var(--wood-dark); background: white; padding: 2px 4px; border-radius: 3px; border: 1px solid var(--cream-dark); min-width: 45px; text-align: right; }
+
+.explanation-box { display: flex; flex-direction: column; gap: 8px; }
+.status-badge { display: inline-block; padding: 6px 12px; border-radius: var(--radius-sm); font-size: 11px; font-weight: 700; color: white; text-align: center; transition: background 0.3s; align-self: flex-start; }
+.info-text { font-size: 11px; color: var(--text-secondary); line-height: 1.5; background: var(--cream); padding: 10px; border-radius: var(--radius-sm); border-left: 4px solid var(--wood); transition: border-color 0.3s; }
+</style>
+</head>
+<body>
+
+<div id="app-container">
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <div>
+                <h2>Verio - Aplicaciones Didácticas</h2>
+                <span>Coef. de Correlación de Pearson</span>
+            </div>
+            <button class="btn btn-export" id="btn-export">📸 Exportar</button>
+        </div>
+        
+        <div class="sidebar-content">
+            <div class="panel-section" style="background: var(--cream-light); border-color: var(--sage);">
+                <div class="panel-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Parámetros de Audio (Web Audio API)</div>
+                <button class="btn btn-audio" id="btn-audio">Reproducir</button>
+                <button class="btn btn-mono" id="btn-mono" disabled>Mono</button>
+            </div>
+
+            <div class="panel-section">
+                <div class="control-row">
+                    <span class="control-label">Señal de Control</span>
+                    <select id="signal-type" style="width: 140px; margin: 0;">
+                        <option value="complex">Señal Compleja</option>
+                        <option value="sine">Función Senoidal</option>
+                    </select>
+                </div>
+                
+                <div id="freq-container" style="display: none;">
+                    <div class="control-row" style="margin-top: 8px;">
+                        <span class="control-label">Frecuencia</span>
+                        <span class="control-value" id="val-freq">400 Hz</span>
+                    </div>
+                    <input type="range" id="freq-slider" min="100" max="2000" value="400">
+                </div>
+
+                <div class="control-row" style="margin-top: 8px;">
+                    <span class="control-label">Nivel de Señal</span>
+                    <span class="control-value" id="val-master-vol">-12 dB</span>
+                </div>
+                <input type="range" id="master-vol-slider" min="-60" max="0" value="-12">
+                <div class="control-row" style="margin-top: 8px;">
+                    <span class="control-label">Congelar</span>
+                    <label class="toggle-switch"><input type="checkbox" id="freeze-toggle"><span class="toggle-slider"></span></label>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg> Organización de la Imágen Estéreo</div>
+                
+                <div class="control-row">
+                    <span class="control-label">LFO Auto-Pan</span>
+                    <label class="toggle-switch"><input type="checkbox" id="autopan-toggle"><span class="toggle-slider"></span></label>
+                </div>
+                <div class="control-row">
+                    <span class="control-label">Desvincular Elementos de distribución del Paneo (Ganancia L/R)</span>
+                    <label class="toggle-switch"><input type="checkbox" id="link-toggle"><span class="toggle-slider"></span></label>
+                </div>
+
+                <div id="pan-container">
+                    <div class="control-row"><span class="control-label">Paneo L/R</span><span class="control-value" id="val-pan">Centro</span></div>
+                    <div style="display: flex; gap: 4px; margin-bottom: 8px;">
+                        <button class="pan-btn" id="btn-hl">HL</button>
+                        <button class="pan-btn" id="btn-pl">PL</button>
+                        <button class="pan-btn" id="btn-c">C</button>
+                        <button class="pan-btn" id="btn-pr">PR</button>
+                        <button class="pan-btn" id="btn-hr">HR</button>
+                    </div>
+                    <input type="range" id="pan-slider" min="-100" max="100" value="0">
+                </div>
+                
+                <div id="gain-container" style="display: none;">
+                    <div class="control-row"><span class="control-label">Nivel L</span><span class="control-value" id="val-gainL">100%</span></div>
+                    <input type="range" id="gainL-slider" class="sage-thumb" min="0" max="100" value="100">
+                    <div class="control-row"><span class="control-label">Nivel R</span><span class="control-value" id="val-gainR">100%</span></div>
+                    <input type="range" id="gainR-slider" class="wood-thumb" min="0" max="100" value="100">
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Relación Temporal</div>
+                
+                <div class="control-row"><span class="control-label">Fase R</span><span class="control-value sage-thumb-val" id="val-phase">0°</span></div>
+                <input type="range" id="phase-slider" class="sage-thumb" min="0" max="180" value="0">
+                
+                <div class="control-row" style="margin-bottom: 8px; margin-top: 4px;">
+                    <span class="control-label" style="color: var(--terracotta-dark);">Polaridad R (Ø)</span>
+                    <label class="toggle-switch"><input type="checkbox" id="polarity-toggle"><span class="toggle-slider"></span></label>
+                </div>
+
+                <div class="control-row"><span class="control-label">Retardo R (Logarítmico)</span><span class="control-value wood-thumb-val" id="val-delay">0.00 ms</span></div>
+                <input type="range" id="delay-slider" class="wood-thumb" min="0" max="100" value="0">
+            </div>
+
+            <div class="panel-section">
+                <div class="control-row"><span class="control-label">Decaimiento (Estela del Goniómetro)</span><span class="control-value" id="val-decay">50%</span></div>
+                <input type="range" id="decay-slider" min="0" max="95" value="50" style="margin-bottom: 0;">
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="row-top">
+            <div class="chart-card">
+                <div class="chart-title">Goniómetro (Lissajous (X-Y))</div>
+                <div class="chart-subtitle">Grilla Radar: L(+45°), R(-45°), Mid(Vertical), Side(Horizontal)</div>
+                <div class="canvas-inner"><canvas id="gonio-canvas"></canvas></div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-title">Representación en el Dominio del Tiempo L/R</div>
+                <div class="chart-subtitle">Verde: L | Terracota: R | Puntos indican Cruces por 0</div>
+                <div class="canvas-inner"><canvas id="wave-canvas"></canvas></div>
+            </div>
+        </div>
+
+        <div class="row-mid">
+            <div class="chart-card">
+                <div class="chart-title">Componentes Mid/Side</div>
+                <div class="chart-subtitle">Gris sólido: M (Suma) | Punteado: S (Resta)</div>
+                <div class="canvas-inner"><canvas id="ms-canvas"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Medidor de Correlación de Fase</div>
+                <div class="chart-subtitle">Representación Estándar</div>
+                <div class="corr-meter-container">
+                    <div class="corr-labels"><span>-1 (Maxima Dif. de Fase)</span><span>0 (Ancho)</span><span>+1 (Maxima Correlación - Mono)</span></div>
+                    <div class="corr-bar-bg">
+                        <div class="corr-center-mark"></div>
+                        <div class="corr-fill" id="corr-fill"></div>
+                        <div class="corr-needle" id="corr-needle"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row-bottom">
+            <div class="didactic-panel">
+                <div class="didactic-header" id="didactic-header">
+                    <h3><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><polyline points="14 2 14 8 20 8"/><path d="M2 15h10"/><path d="M9 18l3-3-3-3"/></svg> Análisis Didáctico: Ecuación de Pearson</h3>
+                    <div class="big-r-value" id="pearson-main-val">r = +1.00</div>
+                </div>
+                
+                <div class="didactic-body">
+                    <div class="math-box">
+                        <div class="math-formula">
+                            r = <span style="border-bottom: 1px solid currentColor">Σ (L - L̄)(R - R̄)</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;√ [Σ(L - L̄)² · Σ(R - R̄)²]
+                        </div>
+                        <div class="math-vars">
+                            <div>
+                                <div class="var-row"><span>Covarianza (Num)</span> <span class="var-val" id="math-num">0.00</span></div>
+                                <div class="var-row"><span>Varianza L</span> <span class="var-val" id="math-varL">0.00</span></div>
+                                <div class="var-row"><span>Varianza R</span> <span class="var-val" id="math-varR">0.00</span></div>
+                            </div>
+                            <div>
+                                <div class="var-row"><span>Desv. Est. (Denom)</span> <span class="var-val" id="math-den">0.00</span></div>
+                                <div class="var-row" style="margin-top:6px; border-top: 1px solid var(--border); padding-top:6px;">
+                                    <span style="font-weight: bold; color: var(--text-primary)">Valor 'r' Exacto</span> 
+                                    <span class="var-val" style="background: var(--terracotta); color: white;" id="math-res">+1.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="explanation-box">
+                        <div class="status-badge" style="background: var(--sage-dark)" id="status-badge">Totalmente Correlacionada (Mono)</div>
+                        <div class="info-text" id="info-text">
+                            Ambos canales son idénticos. El goniómetro traza una línea vertical sobre el eje Mid (M). Al sumar a mono, la interferencia es constructiva y la potencia se mantiene constante.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const COLORS = { 
+    sage: '#9BB08F', sageDark: '#7A9A6D', 
+    terracotta: '#B85C50', terracottaDark: '#8B3A30', 
+    wood: '#A67B5B', woodDark: '#6B4423',
+    creamDark: '#E8DDD0', textPrimary: '#2C2420', textSecondary: '#5C544D'
+};
+
+const state = {
+    audioEnabled: false, forceMono: false, isFrozen: false,
+    signalType: 'complex', pan: 0, autoPan: false, linkPan: true,
+    gainL: 1, gainR: 1, phase: 0, delayMs: 0, polarityR: false, decay: 0.5,
+    masterVolumeDb: -12, masterGain: Math.pow(10, -12/20), frequency: 400
+};
+
+const mathProxy = { num: 0, varL: 0, varR: 0, den: 0, res: 1 };
+
+let audioCtx, scriptNode;
+const SAMPLE_RATE = 44100;
+const DELAY_BUFFER_SIZE = 44100 * 2; 
+const delayBufferR = new Float32Array(DELAY_BUFFER_SIZE);
+let delayWriteIdx = 0;
+let audioTimePhase = 0;
+let autoPanPhase = 0;
+
+const VISUAL_POINTS = 350;
+const vBufferL = new Float32Array(VISUAL_POINTS);
+const vBufferR = new Float32Array(VISUAL_POINTS);
+
+const cvsGonio = document.getElementById('gonio-canvas');
+const cvsWave = document.getElementById('wave-canvas');
+const cvsMS = document.getElementById('ms-canvas');
+let ctxG, ctxW, ctxM;
+
+function initCanvas() {
+    ctxG = cvsGonio.getContext('2d', {alpha: false});
+    ctxW = cvsWave.getContext('2d');
+    ctxM = cvsMS.getContext('2d');
+    resizeCanvas();
+    ctxG.fillStyle = '#FDF8F3'; ctxG.fillRect(0,0,9999,9999);
+}
+
+function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    [cvsGonio, cvsWave, cvsMS].forEach(cvs => {
+        const rect = cvs.parentElement.getBoundingClientRect();
+        cvs.width = rect.width * dpr; 
+        cvs.height = rect.height * dpr;
+        cvs.getContext('2d').scale(dpr, dpr);
+    });
+}
+window.addEventListener('resize', resizeCanvas);
+
+document.getElementById('btn-audio').onclick = () => {
+    if(!audioCtx) initAudio();
+    state.audioEnabled = !state.audioEnabled;
+    const btn = document.getElementById('btn-audio');
+    btn.innerText = state.audioEnabled ? "🔊 Detener" : "Reproducir";
+    btn.style.background = state.audioEnabled ? "linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-dark) 100%)" : "";
+    document.getElementById('btn-mono').disabled = !state.audioEnabled;
+};
+
+document.getElementById('btn-mono').onclick = () => {
+    state.forceMono = !state.forceMono;
+    document.getElementById('btn-mono').classList.toggle('active', state.forceMono);
+};
+
+document.getElementById('link-toggle').onchange = e => {
+    state.linkPan = !e.target.checked;
+    document.getElementById('pan-container').style.display = state.linkPan ? 'block' : 'none';
+    document.getElementById('gain-container').style.display = !state.linkPan ? 'block' : 'none';
+};
+
+document.getElementById('autopan-toggle').onchange = e => state.autoPan = e.target.checked;
+document.getElementById('freeze-toggle').onchange = e => state.isFrozen = e.target.checked;
+document.getElementById('polarity-toggle').onchange = e => state.polarityR = e.target.checked;
+
+document.getElementById('signal-type').onchange = e => {
+    state.signalType = e.target.value;
+    document.getElementById('freq-container').style.display = state.signalType === 'sine' ? 'block' : 'none';
+    if(state.signalType !== 'sine') {
+        state.frequency = 400;
+        document.getElementById('freq-slider').value = 400;
+        document.getElementById('val-freq').innerText = "400 Hz";
+    }
+};
+
+document.getElementById('freq-slider').oninput = e => {
+    state.frequency = parseInt(e.target.value);
+    document.getElementById('val-freq').innerText = `${state.frequency} Hz`;
+};
+
+document.getElementById('decay-slider').oninput = e => { state.decay = e.target.value / 100; document.getElementById('val-decay').innerText = `${e.target.value}%`;};
+
+document.getElementById('master-vol-slider').oninput = e => {
+    const val = parseInt(e.target.value);
+    state.masterVolumeDb = val;
+    state.masterGain = val <= -60 ? 0 : Math.pow(10, val / 20);
+    document.getElementById('val-master-vol').innerText = val <= -60 ? "-inf dB" : `${val} dB`;
+};
+
+function updatePan(val) {
+    state.pan = val;
+    document.getElementById('pan-slider').value = val;
+    document.getElementById('val-pan').innerText = val === 0 ? "Centro" : (val < 0 ? `L ${Math.abs(val)}%` : `R ${val}%`);
+}
+
+document.getElementById('btn-hl').onclick = () => updatePan(-100);
+document.getElementById('btn-pl').onclick = () => updatePan(-50);
+document.getElementById('btn-c').onclick = () => updatePan(0);
+document.getElementById('btn-pr').onclick = () => updatePan(50);
+document.getElementById('btn-hr').onclick = () => updatePan(100);
+document.getElementById('pan-slider').oninput = e => { updatePan(parseInt(e.target.value)); };
+
+document.getElementById('gainL-slider').oninput = e => { state.gainL = e.target.value/100; document.getElementById('val-gainL').innerText = `${e.target.value}%`; };
+document.getElementById('gainR-slider').oninput = e => { state.gainR = e.target.value/100; document.getElementById('val-gainR').innerText = `${e.target.value}%`; };
+document.getElementById('phase-slider').oninput = e => { state.phase = parseInt(e.target.value); document.getElementById('val-phase').innerText = `${state.phase}°`; };
+
+document.getElementById('delay-slider').oninput = e => {
+    const val = e.target.value / 100;
+    state.delayMs = 50 * Math.pow(val, 3);
+    document.getElementById('val-delay').innerText = `${state.delayMs.toFixed(2)} ms`;
+};
+
+document.getElementById('btn-export').onclick = () => {
+    html2canvas(document.getElementById('main-content')).then(c => {
+        let a = document.createElement('a'); a.download = 'laboratorio_pearson.png'; a.href = c.toDataURL(); a.click();
+    });
+};
+
+function cleanFloat(val) {
+    return Math.abs(val) < 1e-10 ? 0 : val;
+}
+
+function processSample(tL, outArray) {
+    let gL = state.gainL, gR = state.gainR;
+    
+    if (state.linkPan) {
+        const theta = (Math.PI / 4) * ((state.pan / 100) + 1);
+        gL = cleanFloat(Math.cos(theta)); 
+        gR = cleanFloat(Math.sin(theta));
+    }
+
+    const phaseRad = state.phase * (Math.PI / 180);
+    
+    let rawL = 0, rawR = 0;
+    
+    if (state.signalType === 'sine') {
+        rawL = Math.sin(tL);
+        rawR = Math.sin(tL + phaseRad);
+    } 
+    else if (state.signalType === 'complex') {
+        rawL = (Math.sin(tL) + 0.5*Math.sin(tL*2.5) + 0.25*Math.sin(tL*4)) * 0.6;
+        rawR = (Math.sin(tL+phaseRad) + 0.5*Math.sin((tL+phaseRad)*2.5) + 0.25*Math.sin((tL+phaseRad)*4)) * 0.6;
+    } 
+
+    if (state.polarityR) rawR *= -1;
+
+    outArray[0] = cleanFloat(rawL * gL * state.masterGain);
+    outArray[1] = cleanFloat(rawR * gR * state.masterGain);
+}
+
+function initAudio() {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    scriptNode = audioCtx.createScriptProcessor(2048, 0, 2);
+    
+    scriptNode.onaudioprocess = (e) => {
+        if(!state.audioEnabled) {
+            e.outputBuffer.getChannelData(0).fill(0); e.outputBuffer.getChannelData(1).fill(0); return;
+        }
+        const outL = e.outputBuffer.getChannelData(0); const outR = e.outputBuffer.getChannelData(1);
+        const sampleArr = [0,0];
+        
+        const activeFreq = state.signalType === 'sine' ? state.frequency : 400;
+        const timeStep = (Math.PI * 2 * activeFreq) / SAMPLE_RATE;
+        const delaySamples = Math.floor((state.delayMs / 1000) * SAMPLE_RATE);
+
+        for (let i = 0; i < outL.length; i++) {
+            audioTimePhase += timeStep;
+
+            processSample(audioTimePhase, sampleArr);
+            outL[i] = sampleArr[0]; delayBufferR[delayWriteIdx] = sampleArr[1];
+
+            let readIdx = delayWriteIdx - delaySamples;
+            if (readIdx < 0) readIdx += DELAY_BUFFER_SIZE;
+            outR[i] = delayBufferR[readIdx];
+            delayWriteIdx = (delayWriteIdx + 1) % DELAY_BUFFER_SIZE;
+
+            if (state.forceMono) {
+                const monoVal = (outL[i] + outR[i]) * 0.707;
+                outL[i] = monoVal; outR[i] = monoVal;
+            }
+        }
+    };
+    scriptNode.connect(audioCtx.destination);
+}
+
+let visualTimeOffset = 0;
+function generateVisuals() {
+    const freqRatio = state.signalType === 'sine' ? state.frequency / 400 : 1;
+    visualTimeOffset -= 0.08 * freqRatio; 
+    const delayPhaseOffset = state.delayMs * 0.015 * freqRatio; 
+
+    for (let i = 0; i < VISUAL_POINTS; i++) {
+        let tL = (i * 0.04 * freqRatio) + visualTimeOffset;
+        let tR = tL - delayPhaseOffset;
+        const arr = [0,0];
+        
+        processSample(tL, arr); vBufferL[i] = arr[0];
+        processSample(tR, arr); vBufferR[i] = arr[1];
+    }
+}
+
+function calculateMath() {
+    const UMBRAL_SILENCIO = 0.0001;
+
+    let rmsL = 0, rmsR = 0;
+    for (let i = 0; i < VISUAL_POINTS; i++) {
+        rmsL += vBufferL[i] * vBufferL[i];
+        rmsR += vBufferR[i] * vBufferR[i];
+    }
+    rmsL = Math.sqrt(rmsL / VISUAL_POINTS);
+    rmsR = Math.sqrt(rmsR / VISUAL_POINTS);
+
+    const silencioL = rmsL < UMBRAL_SILENCIO;
+    const silencioR = rmsR < UMBRAL_SILENCIO;
+
+    if (silencioL && silencioR) {
+        gsap.to(mathProxy, {
+            num: 0, varL: 0, varR: 0, den: 0, res: 0, duration: 0.15,
+            onUpdate: () => {
+                document.getElementById('math-num').innerText = '0.00';
+                document.getElementById('math-varL').innerText = '0.00';
+                document.getElementById('math-varR').innerText = '0.00';
+                document.getElementById('math-den').innerText = '0.00';
+                document.getElementById('math-res').innerText = '—';
+                document.getElementById('pearson-main-val').innerText = 'r = —';
+                updateDidacticUI(null, 0, 'silencio_total');
+            }
+        });
+        document.getElementById('corr-needle').style.left = '50%';
+        const fill = document.getElementById('corr-fill');
+        fill.style.left = '50%'; fill.style.width = '0%';
+        return;
+    }
+
+    if (silencioL || silencioR) {
+        const canalActivo = silencioL ? 'R' : 'L';
+        gsap.to(mathProxy, {
+            num: 0, varL: 0, varR: 0, den: 0, res: 1, duration: 0.15,
+            onUpdate: () => {
+                document.getElementById('math-num').innerText = '—';
+                document.getElementById('math-varL').innerText = silencioL ? '0.00' : cleanFloat(mathProxy.varL).toFixed(2);
+                document.getElementById('math-varR').innerText = silencioR ? '0.00' : cleanFloat(mathProxy.varR).toFixed(2);
+                document.getElementById('math-den').innerText = '0.00';
+                document.getElementById('math-res').innerText = '+1.00';
+                document.getElementById('pearson-main-val').innerText = `r = +1.00 (${canalActivo})`;
+                updateDidacticUI(null, 0, canalActivo === 'L' ? 'mono_L' : 'mono_R');
+            }
+        });
+        document.getElementById('corr-needle').style.left = '100%';
+        const fill = document.getElementById('corr-fill');
+        fill.style.left = '50%'; fill.style.width = '50%'; fill.style.backgroundColor = COLORS.sage;
+        return;
+    }
+
+    let sumL = 0, sumR = 0, sumLR = 0, sumL2 = 0, sumR2 = 0;
+
+    for (let i = 0; i < VISUAL_POINTS; i++) {
+        sumL += vBufferL[i]; sumR += vBufferR[i];
+    }
+    const meanL = sumL / VISUAL_POINTS; const meanR = sumR / VISUAL_POINTS;
+
+    for (let i = 0; i < VISUAL_POINTS; i++) {
+        const dL = cleanFloat(vBufferL[i] - meanL);
+        const dR = cleanFloat(vBufferR[i] - meanR);
+        sumLR += (dL * dR); sumL2 += (dL * dL); sumR2 += (dR * dR);
+    }
+
+    sumL2 = cleanFloat(sumL2); sumR2 = cleanFloat(sumR2);
+    sumLR = cleanFloat(sumLR);
+
+    const denominator = cleanFloat(Math.sqrt(sumL2 * sumR2));
+
+    let r = 0;
+    if (denominator !== 0) {
+        r = sumLR / denominator;
+    }
+
+    if(r > 1) r = 1; if(r < -1) r = -1;
+
+    if (Math.abs(r) < 0.005) r = 0;
+
+    gsap.to(mathProxy, {
+        num: sumLR, varL: sumL2, varR: sumR2, den: denominator, res: r, duration: 0.15,
+        onUpdate: () => {
+            document.getElementById('math-num').innerText = cleanFloat(mathProxy.num).toFixed(2);
+            document.getElementById('math-varL').innerText = cleanFloat(mathProxy.varL).toFixed(2);
+            document.getElementById('math-varR').innerText = cleanFloat(mathProxy.varR).toFixed(2);
+            document.getElementById('math-den').innerText = cleanFloat(mathProxy.den).toFixed(2);
+
+            let displayRes = cleanFloat(mathProxy.res);
+            let signStr = displayRes > 0 ? '+' : '';
+            if (displayRes === 0) signStr = '';
+
+            document.getElementById('math-res').innerText = signStr + displayRes.toFixed(2);
+            document.getElementById('pearson-main-val').innerText = `r = ${signStr}${displayRes.toFixed(2)}`;
+            updateDidacticUI(displayRes, cleanFloat(mathProxy.den), 'normal', rmsL, rmsR);
+        }
+    });
+
+    const posPct = ((r + 1) / 2) * 100;
+    document.getElementById('corr-needle').style.left = `${posPct}%`;
+    const fill = document.getElementById('corr-fill');
+    if (r >= 0) {
+        fill.style.left = '50%'; fill.style.width = `${(r * 50)}%`; fill.style.backgroundColor = COLORS.sage;
+    } else {
+        fill.style.left = `${posPct}%`; fill.style.width = `${Math.abs(r) * 50}%`; fill.style.backgroundColor = COLORS.terracotta;
+    }
+}
+
+function updateDidacticUI(r, denominator, modo, rmsL, rmsR) {
+    const badge = document.getElementById('status-badge');
+    const text = document.getElementById('info-text');
+    const infoBox = document.getElementById('info-text');
+
+    if (modo === 'silencio_total') {
+        badge.style.background = COLORS.textSecondary;
+        badge.innerText = "Sin Señal";
+        text.innerHTML = `No se detecta nivel en ninguno de los canales. El coeficiente de Pearson requiere señal activa para operar.`;
+        infoBox.style.borderLeftColor = COLORS.textSecondary;
+        return;
+    }
+
+    if (modo === 'mono_L') {
+        badge.style.background = COLORS.wood;
+        badge.innerText = "Fuente Puntual (Izquierda)";
+        text.innerHTML = `Señal monofónica lateralizada al canal izquierdo. No existe imagen estéreo: el coeficiente de Pearson es <strong>indeterminado</strong> (varianza R = 0). Se muestra r = 1.00 porque una fuente puntual es coherente consigo misma y no genera información de diferencia (Side).`;
+        infoBox.style.borderLeftColor = COLORS.sageDark;
+        return;
+    }
+
+    if (modo === 'mono_R') {
+        badge.style.background = COLORS.wood;
+        badge.innerText = "Fuente Puntual (Derecha)";
+        text.innerHTML = `Señal monofónica lateralizada al canal derecho. No existe imagen estéreo: el coeficiente de Pearson es <strong>indeterminado</strong> (varianza L = 0). Se muestra r = 1.00 porque una fuente puntual es coherente consigo misma y no genera información de diferencia (Side).`;
+        infoBox.style.borderLeftColor = COLORS.terracotta;
+        return;
+    }
+
+    if (r > 0.97) {
+        const maxRms = Math.max(rmsL || 0, rmsR || 0);
+        const minRms = Math.min(rmsL || 0, rmsR || 0);
+        const balance = maxRms > 0 ? minRms / maxRms : 1;
+
+        if (balance > 0.85) {
+            badge.style.background = COLORS.sageDark;
+            badge.innerText = "Imagen Central (Mono)";
+            text.innerHTML = `Ambos canales son prácticamente idénticos en contenido y nivel. El goniómetro traza una línea vertical sobre el eje Mid (M). Correlación máxima, ancho estéreo nulo. Al sumar a mono, la interferencia es constructiva.`;
+            infoBox.style.borderLeftColor = COLORS.sageDark;
+        } else {
+            const lado = (rmsL || 0) > (rmsR || 0) ? 'Izquierda' : 'Derecha';
+            const dBdiff = Math.abs(20 * Math.log10(maxRms / Math.max(minRms, 1e-10)));
+            badge.style.background = COLORS.wood;
+            badge.innerText = `Mono Lateralizado (${lado})`;
+            text.innerHTML = `Señal mono con paneo aplicado. Ambos canales contienen el mismo contenido pero con diferencia de nivel (ΔL ≈ ${dBdiff.toFixed(1)} dB). No hay ancho estéreo real: la fuente se percibe como un punto desplazado hacia la ${lado.toLowerCase()}. r ≈ +1.00 confirma máxima correlación.`;
+            infoBox.style.borderLeftColor = COLORS.wood;
+        }
+    } else if (r > 0.8) {
+        badge.style.background = COLORS.sageDark;
+        badge.innerText = "Alta Correlación (Constructiva)";
+        text.innerHTML = `Componentes alineados. Goniómetro vertical. Ideal para asegurar Mono-compatibilidad sin pérdida de nivel.`;
+        infoBox.style.borderLeftColor = COLORS.sageDark;
+    } else if (r < -0.8) {
+        badge.style.background = COLORS.terracottaDark;
+        badge.innerText = "Máxima Dif. de Fase (Destructiva)";
+        text.innerHTML = `⚠️ <strong>Atención:</strong> La resultante de la interferencia es Destructiva. Al sumar a mono, la cancelación es significativa o total. El goniómetro se orienta horizontalmente sobre el eje Side (S).`;
+        infoBox.style.borderLeftColor = COLORS.terracottaDark;
+    } else if (r >= 0) {
+        badge.style.background = COLORS.wood;
+        badge.innerText = "Imagen Estéreo Amplia";
+        text.innerHTML = `Desfase temporal o eléctrico presente. La representación del goniómetro tiende a redondearse. Se percibe acústicamente como un estéreo natural y ancho.`;
+        infoBox.style.borderLeftColor = COLORS.wood;
+    } else {
+        badge.style.background = COLORS.terracotta;
+        badge.innerText = "Correlación Negativa";
+        text.innerHTML = `Las señales presentan oposición parcial de fase. Al sumar a mono, se producirá cancelación parcial. Verificar la fase de las fuentes.`;
+        infoBox.style.borderLeftColor = COLORS.terracotta;
+    }
+}
+
+function drawGoniometer() {
+    const w = cvsGonio.width/window.devicePixelRatio; 
+    const h = cvsGonio.height/window.devicePixelRatio;
+    ctxG.fillStyle = `rgba(253, 248, 243, ${1 - state.decay})`; ctxG.fillRect(0, 0, w, h);
+    const cx = w / 2; const cy = h / 2; const scale = Math.min(w, h) * 0.35;
+
+    ctxG.beginPath(); ctxG.moveTo(cx, 0); ctxG.lineTo(cx, h); ctxG.moveTo(0, cy); ctxG.lineTo(w, cy);
+    ctxG.moveTo(cx - scale, cy + scale); ctxG.lineTo(cx + scale, cy - scale);
+    ctxG.moveTo(cx - scale, cy - scale); ctxG.lineTo(cx + scale, cy + scale);
+    ctxG.strokeStyle = COLORS.creamDark; ctxG.lineWidth = 1; ctxG.stroke();
+
+    ctxG.fillStyle = COLORS.textSecondary; ctxG.font = "9px 'DM Sans'";
+    ctxG.fillText("M (Mid)", cx + 5, 12); ctxG.fillText("S (Side)", w - 40, cy - 5);
+    ctxG.fillText("L", cx - scale - 10, cy + scale + 5); ctxG.fillText("R", cx + scale + 5, cy + scale + 5);
+
+    ctxG.beginPath();
+    for (let i = 0; i < VISUAL_POINTS; i++) {
+        let x = (vBufferR[i] - vBufferL[i]) * 0.707; let y = (vBufferL[i] + vBufferR[i]) * 0.707;
+        if (i === 0) ctxG.moveTo(cx + x*scale, cy - y*scale); else ctxG.lineTo(cx + x*scale, cy - y*scale);
+    }
+    ctxG.strokeStyle = COLORS.woodDark; ctxG.lineWidth = 1.5; ctxG.stroke();
+}
+
+function drawWaveforms() {
+    const w = cvsWave.width/window.devicePixelRatio; 
+    const h = cvsWave.height/window.devicePixelRatio;
+    ctxW.clearRect(0, 0, w, h);
+    const cy = h / 2; const step = w / VISUAL_POINTS;
+    
+    ctxW.beginPath(); ctxW.moveTo(0, cy); ctxW.lineTo(w, cy); ctxW.strokeStyle = COLORS.creamDark; ctxW.stroke();
+
+    const drawTrace = (buffer, colorStroke, colorFill) => {
+        ctxW.beginPath(); let crossPts = [];
+        for(let i=0; i<VISUAL_POINTS; i++) {
+            let px = i * step; let py = cy - (buffer[i] * (h*0.4));
+            if(i===0) ctxW.moveTo(px, py); else ctxW.lineTo(px, py);
+            if (i > 0 && buffer[i-1] <= 0 && buffer[i] > 0) crossPts.push({x: px, y: cy});
+        }
+        ctxW.lineTo(w, cy); ctxW.lineTo(0, cy); ctxW.closePath(); ctxW.fillStyle = colorFill; ctxW.fill();
+        ctxW.beginPath();
+        for(let i=0; i<VISUAL_POINTS; i++) { let px = i*step; let py = cy - (buffer[i] * (h*0.4)); if(i===0) ctxW.moveTo(px, py); else ctxW.lineTo(px, py); }
+        ctxW.strokeStyle = colorStroke; ctxW.lineWidth = 2; ctxW.stroke();
+        ctxW.fillStyle = colorStroke; crossPts.forEach(pt => { ctxW.beginPath(); ctxW.arc(pt.x, pt.y, 2.5, 0, Math.PI*2); ctxW.fill(); });
+    };
+
+    drawTrace(vBufferL, COLORS.sageDark, 'rgba(122,154,109,0.15)');
+    drawTrace(vBufferR, COLORS.terracotta, 'rgba(184,92,80,0.15)');
+}
+
+function drawMS() {
+    const w = cvsMS.width/window.devicePixelRatio; 
+    const h = cvsMS.height/window.devicePixelRatio;
+    ctxM.clearRect(0, 0, w, h);
+    const cy = h / 2; const step = w / VISUAL_POINTS;
+
+    ctxM.beginPath(); 
+    for(let i=0; i<VISUAL_POINTS; i++) {
+        let py = cy - (((vBufferL[i] + vBufferR[i]) / 2) * (h*0.4));
+        if(i===0) ctxM.moveTo(i*step, py); else ctxM.lineTo(i*step, py);
+    }
+    ctxM.strokeStyle = COLORS.textPrimary; ctxM.lineWidth = 2; ctxM.stroke();
+
+    ctxM.beginPath(); 
+    for(let i=0; i<VISUAL_POINTS; i++) {
+        let py = cy - (((vBufferL[i] - vBufferR[i]) / 2) * (h*0.4));
+        if(i===0) ctxM.moveTo(i*step, py); else ctxM.lineTo(i*step, py);
+    }
+    ctxM.strokeStyle = COLORS.wood; ctxM.lineWidth = 1.5; ctxM.setLineDash([4, 4]); ctxM.stroke(); ctxM.setLineDash([]);
+    
+    ctxM.fillStyle = COLORS.textPrimary; ctxM.font = "10px 'DM Sans'"; ctxM.fillText("Suma (M)", 5, 12);
+    ctxM.fillStyle = COLORS.wood; ctxM.fillText("Diferencia (S)", 5, 24);
+}
+
+function appLoop() {
+    if (state.autoPan && state.linkPan && !state.isFrozen) {
+        autoPanPhase += 0.025;
+        updatePan(Math.round(Math.sin(autoPanPhase) * 100));
+    }
+    if (!state.isFrozen) { generateVisuals(); calculateMath(); }
+    drawGoniometer(); drawWaveforms(); drawMS();
+    requestAnimationFrame(appLoop);
+}
+
+initCanvas();
+appLoop();
+</script>
+</body>
+</html>
